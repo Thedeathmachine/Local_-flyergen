@@ -175,6 +175,7 @@ function saveActiveTemplateSlot() {
  */
 function loadSavedTemplatesList() {
   const listContainer = document.getElementById("savedSlotsList");
+  if (!listContainer) return;
   listContainer.innerHTML = "Loading presets...";
 
   fetch("/api/templates/load")

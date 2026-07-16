@@ -30,7 +30,7 @@ function renderFooterElements(canvasHeight) {
   const logoWidth = CONFIG.creativeCard.logoSize !== undefined ? CONFIG.creativeCard.logoSize : 200;
   const logoHeight = logoWidth * 0.15; // Preserve standard landscape logo ratio
   
-  ctxElement.globalAlpha = logoOpacity; // Independent transparency slider [1]
+  ctxElement.globalAlpha = logoOpacity; // Independent transparency slider
 
   if (CONFIG.assets.brandLogoUrl) {
     drawAsynchronousImage(
@@ -38,7 +38,7 @@ function renderFooterElements(canvasHeight) {
       CONFIG.assets.brandLogoUrl, 
       canvasElement.width / 2 - logoWidth / 2, 
       canvasHeight - 55, 
-      logoWidth, // Independent size slider [1]
+      logoWidth, // Independent size slider
       logoHeight
     );
   } else {

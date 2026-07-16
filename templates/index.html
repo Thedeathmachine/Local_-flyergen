@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- FIX: Locks native browser zoom to allow our custom Figma-style canvas scaling to work -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>What Next Flyer & Retreat Studio</title>
-  
-  <!-- Link to our clean, separate modular CSS using Flask template tags -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
@@ -14,36 +13,30 @@
   <button id="btnToggleSidebar" class="btn-primary toggle-sidebar-btn hidden" onclick="toggleSidebarWorkspace()">
     ⚙️ Controls
   </button>
+  
+  <!-- Floating Delete PNG Button (Revealed by pointer-events.js) -->
+  <button id="btnDeleteAsset" class="hidden" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; background-color: #ef4444; color: white; padding: 12px 24px; border-radius: 20px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" onclick="deleteActiveAsset()">
+    🗑️ Delete Element
+  </button>
 
-  <!-- ==========================================================================
-       LAYER 1: SETUP SCREEN
-       ========================================================================== -->
+  <!-- LAYER 1: SETUP SCREEN -->
   <div id="setupLayer" class="setup-container">
     <div style="text-align: center; margin-bottom: 32px;">
       <h2 style="font-family: 'Montserrat', sans-serif; margin-bottom: 12px;">Campaign Setup Panel</h2>
       <p style="color: var(--text-secondary); font-size: 14px;">Select your campaign type, select events in order, and upload custom visual assets.</p>
     </div>
 
-    <!-- Toggle Mode Selector (Option B) -->
     <div class="setup-card" style="display: flex; gap: 12px; justify-content: center; padding: 16px;">
-      <button id="btnModeCreative" class="btn-primary" style="background-color: var(--accent-indigo);" onclick="switchCampaignMode('creative')">
-        Workshop Creative
-      </button>
-      <button id="btnModeRetreat" class="btn-primary" style="background-color: var(--text-secondary);" onclick="switchCampaignMode('retreat')">
-        Wellness Retreats
-      </button>
+      <button id="btnModeCreative" class="btn-primary" style="background-color: var(--accent-indigo);" onclick="switchCampaignMode('creative')">Workshop Creative</button>
+      <button id="btnModeRetreat" class="btn-primary" style="background-color: var(--text-secondary);" onclick="switchCampaignMode('retreat')">Wellness Retreats</button>
     </div>
 
     <div class="setup-card">
-      <!-- City Selector (Hides in Retreat Mode) -->
       <div id="cityControlGroup" class="control-group">
         <label class="control-label" for="citySelect">Select Workshop City</label>
-        <select id="citySelect" class="select-dropdown" onchange="loadActiveDataList()">
-          <!-- Populated dynamically -->
-        </select>
+        <select id="citySelect" class="select-dropdown" onchange="loadActiveDataList()"></select>
       </div>
 
-      <!-- Chronological Checklist Area -->
       <div class="control-group">
         <label class="control-label" id="listLabel">Select Events (In Order of Appearance)</label>
         <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
@@ -55,38 +48,27 @@
                 <th class="checklist-header" style="width: 320px;">Upload Custom Image</th>
               </tr>
             </thead>
-            <tbody id="checklistBody">
-              <!-- Rendered dynamically -->
-            </tbody>
+            <tbody id="checklistBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Dynamic setup-page extension hooks placeholder for future plugins -->
       <div id="setupExtensionsPlaceholder"></div>
-
       <div style="text-align: right; margin-top: 32px;">
-        <button class="btn-primary" onclick="generateCampaignPreview()">
-          Generate Campaign Preview
-        </button>
+        <button class="btn-primary" onclick="generateCampaignPreview()">Generate Campaign Preview</button>
       </div>
     </div>
   </div>
 
-  <!-- ==========================================================================
-       LAYER 2: THE STUDIO WORKSPACE (SPLIT PANE)
-       ========================================================================== -->
+  <!-- LAYER 2: THE STUDIO WORKSPACE (SPLIT PANE) -->
   <div id="studioLayer" class="studio-container hidden">
     <!-- Left Sidebar Control Panel (Collapsible Workspace Drawer) -->
     <div id="sidebarControlsPanel" class="sidebar-controls">
       <div class="sidebar-header">
         <h3 class="sidebar-title" id="studioTitle">Studio Workspace</h3>
-        <button class="btn-primary" style="padding: 6px 12px; font-size: 12px; border-radius: var(--radius-sm);" onclick="returnToSetup()">
-          Setup Panel
-        </button>
+        <button class="btn-primary" style="padding: 6px 12px; font-size: 12px; border-radius: var(--radius-sm);" onclick="returnToSetup()">Setup Panel</button>
       </div>
 
-      <!-- Navigation Tabs inside Sidebar -->
       <div class="sidebar-tabs">
         <button id="tabGlobal" class="sidebar-tab active" onclick="switchSidebarTab('global')">Global Styles</button>
         <button id="tabLocal" class="sidebar-tab" onclick="switchSidebarTab('local')">Local Overrides</button>
@@ -98,319 +80,88 @@
         <!-- GLOBAL STYLES PANEL -->
         <div id="panelGlobal" class="editor-section">
           
-          <!-- accordion 1: header controls -->
           <div class="accordion-section" id="secHeader">
-            <div class="accordion-header" onclick="toggleSidebarAccordion('secHeader')">
-              <span>Header Pill</span>
-              <span class="accordion-arrow">▼</span>
-            </div>
+            <div class="accordion-header" onclick="toggleSidebarAccordion('secHeader')"><span>Header Pill</span><span class="accordion-arrow">▼</span></div>
             <div class="accordion-content">
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Pill Width</span>
-                  <span id="labelHeaderWidth">420</span>
-                </div>
-                <input type="range" id="sliderHeaderWidth" class="range-slider" min="300" max="600" step="1" oninput="updateHeaderParam('width', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Pill Height</span>
-                  <span id="labelHeaderHeight">58</span>
-                </div>
-                <input type="range" id="sliderHeaderHeight" class="range-slider" min="30" max="100" step="1" oninput="updateHeaderParam('height', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Top Spacing</span>
-                  <span id="labelHeaderTop">45</span>
-                </div>
-                <input type="range" id="sliderHeaderTop" class="range-slider" min="10" max="150" step="1" oninput="updateHeaderParam('top', parseInt(this.value))">
-              </div>
-              <!-- Context-specific gradient hex inputs & color pickers -->
+              <div class="slider-control-group"><div class="slider-label-row"><span>Pill Width</span><span id="labelHeaderWidth">420</span></div><input type="range" id="sliderHeaderWidth" class="range-slider" min="300" max="600" step="1" oninput="updateHeaderParam('width', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Pill Height</span><span id="labelHeaderHeight">58</span></div><input type="range" id="sliderHeaderHeight" class="range-slider" min="30" max="100" step="1" oninput="updateHeaderParam('height', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Top Spacing</span><span id="labelHeaderTop">45</span></div><input type="range" id="sliderHeaderTop" class="range-slider" min="10" max="150" step="1" oninput="updateHeaderParam('top', parseInt(this.value))"></div>
+              
               <div class="editor-section-title" style="margin-top: 14px;">Gradient Colors</div>
-              <div class="color-control-row">
-                <span>Left Hex</span>
-                <input type="text" id="textHexHeaderL" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerL', this.value)">
-                <input type="color" id="pickerHeaderL" class="color-picker-input" oninput="syncColorPicker('headerL', this.value)">
-              </div>
-              <div class="color-control-row">
-                <span>Center Hex</span>
-                <input type="text" id="textHexHeaderC" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerC', this.value)">
-                <input type="color" id="pickerHeaderC" class="color-picker-input" oninput="syncColorPicker('headerC', this.value)">
-              </div>
-              <div class="color-control-row">
-                <span>Right Hex</span>
-                <input type="text" id="textHexHeaderR" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerR', this.value)">
-                <input type="color" id="pickerHeaderR" class="color-picker-input" oninput="syncColorPicker('headerR', this.value)">
-              </div>
+              <div class="color-control-row"><span>Left Hex</span><input type="text" id="textHexHeaderL" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerL', this.value)"><input type="color" id="pickerHeaderL" class="color-picker-input" oninput="syncColorPicker('headerL', this.value)"></div>
+              <div class="color-control-row"><span>Center Hex</span><input type="text" id="textHexHeaderC" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerC', this.value)"><input type="color" id="pickerHeaderC" class="color-picker-input" oninput="syncColorPicker('headerC', this.value)"></div>
+              <div class="color-control-row"><span>Right Hex</span><input type="text" id="textHexHeaderR" class="hex-text-input" maxlength="7" onchange="syncColorInput('headerR', this.value)"><input type="color" id="pickerHeaderR" class="color-picker-input" oninput="syncColorPicker('headerR', this.value)"></div>
             </div>
           </div>
 
-          <!-- accordion 2: card layout controls -->
           <div class="accordion-section" id="secCards">
-            <div class="accordion-header" onclick="toggleSidebarAccordion('secCards')">
-              <span>Card Layout</span>
-              <span class="accordion-arrow">▼</span>
-            </div>
+            <div class="accordion-header" onclick="toggleSidebarAccordion('secCards')"><span>Card Layout</span><span class="accordion-arrow">▼</span></div>
             <div class="accordion-content">
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Card Width (Ratio)</span>
-                  <span id="labelCardWidth">0.90</span>
-                </div>
-                <input type="range" id="sliderCardWidth" class="range-slider" min="0.5" max="0.98" step="0.001" oninput="updateCardRatio('widthRatio', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group" id="groupCardHeight">
-                <div class="slider-label-row">
-                  <span>Card Height (Ratio)</span>
-                  <span id="labelCardHeight">0.1422</span>
-                </div>
-                <input type="range" id="sliderCardHeight" class="range-slider" min="0.1" max="0.25" step="0.0001" oninput="updateCardRatio('heightRatio', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Card Gap</span>
-                  <span id="labelCardGap">0.015</span>
-                </div>
-                <input type="range" id="sliderCardGap" class="range-slider" min="0" max="0.05" step="0.001" oninput="updateCardRatio('cardGapRatio', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Gap Seam (Horizontal)</span>
-                  <span id="labelGapSeam">0.005</span>
-                </div>
-                <input type="range" id="sliderGapSeam" class="range-slider" min="0" max="0.03" step="0.001" oninput="updateCardRatio('gapSeamRatio', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Card Roundness</span>
-                  <span id="labelCardRoundness">0.12</span>
-                </div>
-                <input type="range" id="sliderCardRoundness" class="range-slider" min="0" max="0.25" step="0.01" oninput="updateCardRatio('bodyRadiusRatio', parseFloat(this.value))">
-              </div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Card Width (Ratio)</span><span id="labelCardWidth">0.90</span></div><input type="range" id="sliderCardWidth" class="range-slider" min="0.5" max="0.98" step="0.001" oninput="updateCardRatio('widthRatio', parseFloat(this.value))"></div>
+              <div class="slider-control-group" id="groupCardHeight"><div class="slider-label-row"><span>Card Height (Ratio)</span><span id="labelCardHeight">0.1422</span></div><input type="range" id="sliderCardHeight" class="range-slider" min="0.1" max="0.25" step="0.0001" oninput="updateCardRatio('heightRatio', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Card Gap</span><span id="labelCardGap">0.015</span></div><input type="range" id="sliderCardGap" class="range-slider" min="0" max="0.05" step="0.001" oninput="updateCardRatio('cardGapRatio', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Gap Seam (Horizontal)</span><span id="labelGapSeam">0.005</span></div><input type="range" id="sliderGapSeam" class="range-slider" min="0" max="0.03" step="0.001" oninput="updateCardRatio('gapSeamRatio', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Card Roundness</span><span id="labelCardRoundness">0.12</span></div><input type="range" id="sliderCardRoundness" class="range-slider" min="0" max="0.25" step="0.01" oninput="updateCardRatio('bodyRadiusRatio', parseFloat(this.value))"></div>
               
-              <!-- group joysticks -->
               <div class="editor-section-title" style="margin-top: 14px;">Group Positioning Offset</div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Horizontal (Left/Right)</span>
-                  <span id="labelXOffset">0.0</span>
-                </div>
-                <input type="range" id="sliderXOffset" class="range-slider" min="-0.3" max="0.3" step="0.001" oninput="updateCardRatio('xOffset', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Vertical (Up/Down)</span>
-                  <span id="labelYOffset">0.0</span>
-                </div>
-                <input type="range" id="sliderYOffset" class="range-slider" min="-0.3" max="0.3" step="0.001" oninput="updateCardRatio('yOffset', parseFloat(this.value))">
-              </div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Horizontal (Left/Right)</span><span id="labelXOffset">0.0</span></div><input type="range" id="sliderXOffset" class="range-slider" min="-0.3" max="0.3" step="0.001" oninput="updateCardRatio('xOffset', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Vertical (Up/Down)</span><span id="labelYOffset">0.0</span></div><input type="range" id="sliderYOffset" class="range-slider" min="-0.3" max="0.3" step="0.001" oninput="updateCardRatio('yOffset', parseFloat(this.value))"></div>
 
-              <!-- Metadata Layout Toggle -->
-              <div class="slider-control-group" id="metaLayoutToggleGroup" style="margin-top: 14px;">
-                <div class="slider-label-row">
-                  <span>Metadata Style</span>
-                </div>
-                <select id="selectMetaLayout" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateMetadataLayoutOption(this.value)">
-                  <option value="grid">2x2 Symmetrical Grid</option>
-                  <option value="stack">Vertical Single Column</option>
-                </select>
-              </div>
+              <div class="slider-control-group" id="metaLayoutToggleGroup" style="margin-top: 14px;"><div class="slider-label-row"><span>Metadata Style</span></div><select id="selectMetaLayout" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateMetadataLayoutOption(this.value)"><option value="grid">2x2 Symmetrical Grid</option><option value="stack">Vertical Single Column</option></select></div>
 
-              <!-- Card base color picker -->
               <div class="editor-section-title" style="margin-top: 14px;">Card Theme</div>
-              <div class="color-control-row">
-                <span>Card Fill Hex</span>
-                <input type="text" id="textHexCard" class="hex-text-input" maxlength="7" onchange="syncColorInput('cardBody', this.value)">
-                <input type="color" id="pickerCard" class="color-picker-input" oninput="syncColorPicker('cardBody', this.value)">
-              </div>
+              <div class="color-control-row"><span>Card Fill Hex</span><input type="text" id="textHexCard" class="hex-text-input" maxlength="7" onchange="syncColorInput('cardBody', this.value)"><input type="color" id="pickerCard" class="color-picker-input" oninput="syncColorPicker('cardBody', this.value)"></div>
             </div>
           </div>
 
-          <!-- accordion 3: custom shadow controls -->
           <div class="accordion-section" id="secShadow">
-            <div class="accordion-header" onclick="toggleSidebarAccordion('secShadow')">
-              <span>Bridge Shadow (3D Lift)</span>
-              <span class="accordion-arrow">▼</span>
-            </div>
+            <div class="accordion-header" onclick="toggleSidebarAccordion('secShadow')"><span>Bridge Shadow (3D Lift)</span><span class="accordion-arrow">▼</span></div>
             <div class="accordion-content">
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Horizontal Offset</span>
-                  <span id="labelShadowXOffset">0.97</span>
-                </div>
-                <input type="range" id="sliderShadowXOffset" class="range-slider" min="0.8" max="1.1" step="0.005" oninput="updateShadowParam('xOffset', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Vertical Offset</span>
-                  <span id="labelShadowYOffset">0.88</span>
-                </div>
-                <input type="range" id="sliderShadowYOffset" class="range-slider" min="0.7" max="1.1" step="0.005" oninput="updateShadowParam('yOffset', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Shadow Blur</span>
-                  <span id="labelShadowBlur">15</span>
-                </div>
-                <input type="range" id="sliderShadowBlur" class="range-slider" min="1" max="40" step="1" oninput="updateShadowParam('blur', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Shadow Opacity</span>
-                  <span id="labelShadowOpacity">0.40</span>
-                </div>
-                <input type="range" id="sliderShadowOpacity" class="range-slider" min="0.0" max="1.0" step="0.01" oninput="updateShadowParam('opacity', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Trapezoid Angle</span>
-                  <span id="labelShadowSideInset">0.029</span>
-                </div>
-                <input type="range" id="sliderShadowSideInset" class="range-slider" min="0.0" max="0.1" step="0.001" oninput="updateShadowParam('sideInset', parseFloat(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Arch Height</span>
-                  <span id="labelShadowArchDepth">1.2</span>
-                </div>
-                <input type="range" id="sliderShadowArchDepth" class="range-slider" min="0.1" max="2.5" step="0.1" oninput="updateShadowParam('archDepth', parseFloat(this.value))">
-              </div>
-              <div class="color-control-row" style="margin-top: 14px;">
-                <span>Shadow Hex</span>
-                <input type="text" id="textHexShadow" class="hex-text-input" maxlength="7" onchange="syncColorInput('shadowColor', this.value)">
-                <input type="color" id="pickerShadow" class="color-picker-input" oninput="syncColorPicker('shadowColor', this.value)">
-              </div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Horizontal Offset</span><span id="labelShadowXOffset">0.97</span></div><input type="range" id="sliderShadowXOffset" class="range-slider" min="0.8" max="1.1" step="0.005" oninput="updateShadowParam('xOffset', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Vertical Offset</span><span id="labelShadowYOffset">0.88</span></div><input type="range" id="sliderShadowYOffset" class="range-slider" min="0.7" max="1.1" step="0.005" oninput="updateShadowParam('yOffset', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Shadow Blur</span><span id="labelShadowBlur">15</span></div><input type="range" id="sliderShadowBlur" class="range-slider" min="1" max="40" step="1" oninput="updateShadowParam('blur', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Shadow Opacity</span><span id="labelShadowOpacity">0.40</span></div><input type="range" id="sliderShadowOpacity" class="range-slider" min="0.0" max="1.0" step="0.01" oninput="updateShadowParam('opacity', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Trapezoid Angle</span><span id="labelShadowSideInset">0.029</span></div><input type="range" id="sliderShadowSideInset" class="range-slider" min="0.0" max="0.1" step="0.001" oninput="updateShadowParam('sideInset', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Arch Height</span><span id="labelShadowArchDepth">1.2</span></div><input type="range" id="sliderShadowArchDepth" class="range-slider" min="0.1" max="2.5" step="0.1" oninput="updateShadowParam('archDepth', parseFloat(this.value))"></div>
+              <div class="color-control-row" style="margin-top: 14px;"><span>Shadow Hex</span><input type="text" id="textHexShadow" class="hex-text-input" maxlength="7" onchange="syncColorInput('shadowColor', this.value)"><input type="color" id="pickerShadow" class="color-picker-input" oninput="syncColorPicker('shadowColor', this.value)"></div>
             </div>
           </div>
 
-          <!-- accordion 4: perforations & dotted dividers -->
           <div class="accordion-section" id="secPerforations">
-            <div class="accordion-header" onclick="toggleSidebarAccordion('secPerforations')">
-              <span>Perforation Seams</span>
-              <span class="accordion-arrow">▼</span>
-            </div>
+            <div class="accordion-header" onclick="toggleSidebarAccordion('secPerforations')"><span>Perforation Seams</span><span class="accordion-arrow">▼</span></div>
             <div class="accordion-content">
-              <!-- Left Seam Tree Menu -->
               <div class="editor-section-title" style="margin-bottom: 12px; font-weight:700;">Left Image Seam</div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Radius</span>
-                  <span id="labelLeftPerfRadius">6</span>
-                </div>
-                <input type="range" id="sliderLeftPerfRadius" class="range-slider" min="1" max="15" step="1" oninput="updatePerforationParam('leftPerfRadius', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Spacing</span>
-                  <span id="labelLeftPerfSpacing">20</span>
-                </div>
-                <input type="range" id="sliderLeftPerfSpacing" class="range-slider" min="8" max="40" step="1" oninput="updatePerforationParam('leftPerfSpacing', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Count</span>
-                  <span id="labelLeftPerfCount">8</span>
-                </div>
-                <input type="range" id="sliderLeftPerfCount" class="range-slider" min="2" max="20" step="1" oninput="updatePerforationParam('leftPerfCount', parseInt(this.value))">
-              </div>
-              <div class="color-control-row">
-                <span>Left Seam Hex</span>
-                <input type="text" id="textHexLeftPerf" class="hex-text-input" maxlength="7" onchange="syncColorInput('leftPerfColor', this.value)">
-                <input type="color" id="pickerLeftPerf" class="color-picker-input" oninput="syncColorPicker('leftPerfColor', this.value)">
-              </div>
+              <!-- FIX: Adding the Left Shift Offset Slider -->
+              <div class="slider-control-group"><div class="slider-label-row"><span>Horizontal Shift</span><span id="labelLeftPerfXOffset">0.0</span></div><input type="range" id="sliderLeftPerfXOffset" class="range-slider" min="-0.1" max="0.1" step="0.001" oninput="updatePerforationParam('leftPerfXOffset', parseFloat(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Radius</span><span id="labelLeftPerfRadius">6</span></div><input type="range" id="sliderLeftPerfRadius" class="range-slider" min="1" max="15" step="1" oninput="updatePerforationParam('leftPerfRadius', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Spacing</span><span id="labelLeftPerfSpacing">20</span></div><input type="range" id="sliderLeftPerfSpacing" class="range-slider" min="8" max="40" step="1" oninput="updatePerforationParam('leftPerfSpacing', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Count</span><span id="labelLeftPerfCount">8</span></div><input type="range" id="sliderLeftPerfCount" class="range-slider" min="2" max="30" step="1" oninput="updatePerforationParam('leftPerfCount', parseInt(this.value))"></div>
+              <div class="color-control-row"><span>Left Seam Hex</span><input type="text" id="textHexLeftPerf" class="hex-text-input" maxlength="7" onchange="syncColorInput('leftPerfColor', this.value)"><input type="color" id="pickerLeftPerf" class="color-picker-input" oninput="syncColorPicker('leftPerfColor', this.value)"></div>
 
-              <!-- Right Seam Tree Menu -->
               <div class="editor-section-title" style="margin-top: 20px; margin-bottom: 12px; font-weight:700;">Right Date Divider</div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Radius</span>
-                  <span id="labelRightPerfRadius">3</span>
-                </div>
-                <input type="range" id="sliderRightPerfRadius" class="range-slider" min="1" max="15" step="1" oninput="updatePerforationParam('rightPerfRadius', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Spacing</span>
-                  <span id="labelRightPerfSpacing">12</span>
-                </div>
-                <input type="range" id="sliderRightPerfSpacing" class="range-slider" min="6" max="30" step="1" oninput="updatePerforationParam('rightPerfSpacing', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Dot Count</span>
-                  <span id="labelRightPerfCount">11</span>
-                </div>
-                <input type="range" id="sliderRightPerfCount" class="range-slider" min="2" max="25" step="1" oninput="updatePerforationParam('rightPerfCount', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Divider Position (%)</span>
-                  <span id="labelDividerPos">0.80</span>
-                </div>
-                <input type="range" id="sliderDividerPos" class="range-slider" min="0.5" max="0.95" step="0.01" oninput="updateCardRatio('dividerPositionRatio', parseFloat(this.value))">
-              </div>
-              <div class="color-control-row">
-                <span>Right Seam Hex</span>
-                <input type="text" id="textHexRightPerf" class="hex-text-input" maxlength="7" onchange="syncColorInput('rightPerfColor', this.value)">
-                <input type="color" id="pickerRightPerf" class="color-picker-input" oninput="syncColorPicker('rightPerfColor', this.value)">
-              </div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Radius</span><span id="labelRightPerfRadius">3</span></div><input type="range" id="sliderRightPerfRadius" class="range-slider" min="1" max="15" step="1" oninput="updatePerforationParam('rightPerfRadius', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Spacing</span><span id="labelRightPerfSpacing">12</span></div><input type="range" id="sliderRightPerfSpacing" class="range-slider" min="6" max="30" step="1" oninput="updatePerforationParam('rightPerfSpacing', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Dot Count</span><span id="labelRightPerfCount">11</span></div><input type="range" id="sliderRightPerfCount" class="range-slider" min="2" max="30" step="1" oninput="updatePerforationParam('rightPerfCount', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Divider Position (%)</span><span id="labelDividerPos">0.80</span></div><input type="range" id="sliderDividerPos" class="range-slider" min="0.5" max="0.95" step="0.01" oninput="updateCardRatio('dividerPositionRatio', parseFloat(this.value))"></div>
+              <div class="color-control-row"><span>Right Seam Hex</span><input type="text" id="textHexRightPerf" class="hex-text-input" maxlength="7" onchange="syncColorInput('rightPerfColor', this.value)"><input type="color" id="pickerRightPerf" class="color-picker-input" oninput="syncColorPicker('rightPerfColor', this.value)"></div>
             </div>
           </div>
 
-          <!-- accordion 5: typography and manual overrides -->
           <div class="accordion-section" id="secTextDate">
-            <div class="accordion-header" onclick="toggleSidebarAccordion('secTextDate')">
-              <span>Typography & Titles</span>
-              <span class="accordion-arrow">▼</span>
-            </div>
+            <div class="accordion-header" onclick="toggleSidebarAccordion('secTextDate')"><span>Typography & Titles</span><span class="accordion-arrow">▼</span></div>
             <div class="accordion-content">
-              <!-- Heading typography sliders -->
               <div class="editor-section-title" style="margin-bottom: 12px; font-weight:700;">Workshop Name (Heading)</div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Heading Font Size</span>
-                  <span id="labelHeadingFontSize">24</span>
-                </div>
-                <input type="range" id="sliderHeadingFontSize" class="range-slider" min="14" max="44" step="1" oninput="updateCardRatio('headingFontSize', parseInt(this.value))">
-              </div>
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span>Heading Tracking (Gap)</span>
-                  <span id="labelHeadingTracking">0</span>
-                </div>
-                <input type="range" id="sliderHeadingTracking" class="range-slider" min="-3" max="5" step="0.1" oninput="updateCardRatio('headingLetterSpacing', parseFloat(this.value))">
-              </div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Heading Font Size</span><span id="labelHeadingFontSize">24</span></div><input type="range" id="sliderHeadingFontSize" class="range-slider" min="14" max="44" step="1" oninput="updateCardRatio('headingFontSize', parseInt(this.value))"></div>
+              <div class="slider-control-group"><div class="slider-label-row"><span>Heading Tracking (Gap)</span><span id="labelHeadingTracking">0</span></div><input type="range" id="sliderHeadingTracking" class="range-slider" min="-3" max="5" step="0.1" oninput="updateCardRatio('headingLetterSpacing', parseFloat(this.value))"></div>
               
-              <!-- Font families dropdowns -->
               <div class="editor-section-title" style="margin-top: 20px; margin-bottom: 12px; font-weight:700;">Font Families</div>
-              <div class="control-group">
-                <label class="control-label" style="font-size:11px; margin-bottom:4px;">Header Pill Font</label>
-                <select id="selectFontHeader" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateTypographyParam('header', this.value)">
-                  <option value="Montserrat, Arial, sans-serif">Montserrat (Sans-Serif)</option>
-                  <option value="Inter, Arial, sans-serif">Inter (Sans-Serif)</option>
-                  <option value="Playfair Display, Georgia, serif">Playfair Display (Serif)</option>
-                </select>
-              </div>
-              <div class="control-group">
-                <label class="control-label" style="font-size:11px; margin-bottom:4px;">Card Heading Font</label>
-                <select id="selectFontTitle" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateTypographyParam('workshopTitle', this.value)">
-                  <option value="Inter, Arial, sans-serif">Inter (Sans-Serif)</option>
-                  <option value="Montserrat, Arial, sans-serif">Montserrat (Sans-Serif)</option>
-                  <option value="Playfair Display, Georgia, serif">Playfair Display (Serif)</option>
-                </select>
-              </div>
-
-              <!-- Color Pickers -->
+              <div class="control-group"><label class="control-label" style="font-size:11px; margin-bottom:4px;">Header Pill Font</label><select id="selectFontHeader" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateTypographyParam('header', this.value)"><option value="Montserrat, Arial, sans-serif">Montserrat (Sans-Serif)</option><option value="Inter, Arial, sans-serif">Inter (Sans-Serif)</option><option value="Playfair Display, Georgia, serif">Playfair Display (Serif)</option></select></div>
+              <div class="control-group"><label class="control-label" style="font-size:11px; margin-bottom:4px;">Card Heading Font</label><select id="selectFontTitle" class="select-dropdown" style="padding: 8px 12px; font-size:13px;" onchange="updateTypographyParam('workshopTitle', this.value)"><option value="Inter, Arial, sans-serif">Inter (Sans-Serif)</option><option value="Montserrat, Arial, sans-serif">Montserrat (Sans-Serif)</option><option value="Playfair Display, Georgia, serif">Playfair Display (Serif)</option></select></div>
+              
               <div class="editor-section-title" style="margin-top: 20px; margin-bottom: 12px; font-weight:700;">Text Color</div>
-              <div class="color-control-row">
-                <span>Dark Text Hex</span>
-                <input type="text" id="textHexTextDark" class="hex-text-input" maxlength="7" onchange="syncColorInput('textDark', this.value)">
-                <input type="color" id="pickerTextDark" class="color-picker-input" oninput="syncColorPicker('textDark', this.value)">
-              </div>
+              <div class="color-control-row"><span>Dark Text Hex</span><input type="text" id="textHexTextDark" class="hex-text-input" maxlength="7" onchange="syncColorInput('textDark', this.value)"><input type="color" id="pickerTextDark" class="color-picker-input" oninput="syncColorPicker('textDark', this.value)"></div>
             </div>
           </div>
-
         </div>
 
         <!-- LOCAL OVERRIDES PANEL -->
@@ -418,9 +169,7 @@
           <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
             Double-tap any text block on the canvas to edit it instantly. Local override fields will be generated below once selected.
           </p>
-          <div id="localOverridesInputs">
-            <!-- Populated dynamically based on checked items -->
-          </div>
+          <div id="localOverridesInputs"></div>
         </div>
 
         <!-- ASSETS TAB (THE BRAND & ELEMENT STUDIO) -->
@@ -428,40 +177,16 @@
           <div class="editor-section-title">Brand Assets (Icons & Logo)</div>
           <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 16px;">Tapping an icon or logo dynamically selects it as your active brand style.</p>
           
-          <!-- Shared range slider for the 4 metadata icons -->
           <div class="slider-control-group" style="background-color: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
-            <div class="slider-label-row">
-              <span style="font-weight:700; font-size:12px; color:var(--accent-indigo);">Metadata Icons Controls (Shared)</span>
-            </div>
-            <div class="slider-label-row" style="margin-top:8px;">
-              <span>Icons Size</span>
-              <span id="labelIconSize">16</span>
-            </div>
-            <input type="range" id="sliderIconSize" class="range-slider" min="10" max="30" step="1" oninput="updateCardRatio('iconSize', parseInt(this.value))">
-            
-            <div class="slider-label-row" style="margin-top:12px;">
-              <span>Icons Opacity</span>
-              <span id="labelIconOpacity">1.0</span>
-            </div>
-            <input type="range" id="sliderIconOpacity" class="range-slider" min="0.0" max="1.0" step="0.05" oninput="updateCardRatio('iconOpacity', parseFloat(this.value))">
+            <div class="slider-label-row"><span style="font-weight:700; font-size:12px; color:var(--accent-indigo);">Metadata Icons Controls (Shared)</span></div>
+            <div class="slider-label-row" style="margin-top:8px;"><span>Icons Size</span><span id="labelIconSize">16</span></div><input type="range" id="sliderIconSize" class="range-slider" min="10" max="30" step="1" oninput="updateCardRatio('iconSize', parseInt(this.value))">
+            <div class="slider-label-row" style="margin-top:12px;"><span>Icons Opacity</span><span id="labelIconOpacity">1.0</span></div><input type="range" id="sliderIconOpacity" class="range-slider" min="0.0" max="1.0" step="0.05" oninput="updateCardRatio('iconOpacity', parseFloat(this.value))">
           </div>
 
-          <!-- Independent range slider for her Brand Logo -->
           <div class="slider-control-group" style="background-color: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 24px;">
-            <div class="slider-label-row">
-              <span style="font-weight:700; font-size:12px; color:var(--accent-indigo);">Brand Logo Controls</span>
-            </div>
-            <div class="slider-label-row" style="margin-top:8px;">
-              <span>Logo Size</span>
-              <span id="labelLogoSize">200</span>
-            </div>
-            <input type="range" id="sliderLogoSize" class="range-slider" min="50" max="400" step="1" oninput="updateCardRatio('logoSize', parseInt(this.value))">
-            
-            <div class="slider-label-row" style="margin-top:12px;">
-              <span>Logo Opacity</span>
-              <span id="labelLogoOpacity">1.0</span>
-            </div>
-            <input type="range" id="sliderLogoOpacity" class="range-slider" min="0.0" max="1.0" step="0.05" oninput="updateCardRatio('logoOpacity', parseFloat(this.value))">
+            <div class="slider-label-row"><span style="font-weight:700; font-size:12px; color:var(--accent-indigo);">Brand Logo Controls</span></div>
+            <div class="slider-label-row" style="margin-top:8px;"><span>Logo Size</span><span id="labelLogoSize">200</span></div><input type="range" id="sliderLogoSize" class="range-slider" min="50" max="400" step="1" oninput="updateCardRatio('logoSize', parseInt(this.value))">
+            <div class="slider-label-row" style="margin-top:12px;"><span>Logo Opacity</span><span id="labelLogoOpacity">1.0</span></div><input type="range" id="sliderLogoOpacity" class="range-slider" min="0.0" max="1.0" step="0.05" oninput="updateCardRatio('logoOpacity', parseFloat(this.value))">
           </div>
 
           <button class="btn-primary" style="width: 100%; justify-content: center; background-color: #0f172a;" onclick="openAssetLibraryModal('decorations')">
@@ -479,13 +204,10 @@
             </button>
           </div>
           <div class="editor-section-title" style="margin-top: 24px;">Saved Slots</div>
-          <div id="savedSlotsList">
-            <!-- Loaded dynamically from local database -->
-          </div>
+          <div id="savedSlotsList"></div>
         </div>
       </div>
 
-      <!-- Permanent Sidebar Footer Action -->
       <div style="padding: 20px; border-top: 1px solid var(--border-color); background-color: #f8fafc;">
         <button class="btn-primary" style="width: 100%; justify-content: center; padding: 16px;" onclick="triggerCampaignDownload()">
           Download PPTX Package
@@ -493,16 +215,16 @@
       </div>
     </div>
 
-    <!-- Right Side Canvas Viewport -->
+    <!-- Right Side Canvas Viewport (FIX: Transformed CSS Workspace wrapper) -->
     <div class="canvas-viewport">
-      <div style="position: relative;">
+      <div id="canvasTransformWrapper" style="position: relative; transform-origin: center top;">
         <canvas id="flyerCanvas"></canvas>
         <div id="canvasInputOverlayContainer"></div>
       </div>
     </div>
   </div>
 
-  <!-- MODALS: ASSET LIBRARY (WITH INTERACTIVE 2-BUTTON SELECTION DESIGN) -->
+  <!-- MODALS: ASSET LIBRARY -->
   <div id="assetLibraryModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -514,14 +236,12 @@
           <span>Click to Upload New PNG to Local Library</span>
           <input type="file" accept="image/png" class="file-input-hidden" onchange="uploadNewAssetToLibrary(this)">
         </label>
-        <div class="asset-grid" id="assetLibraryGrid">
-          <!-- Rendered dynamically from Local storage -->
-        </div>
+        <div class="asset-grid" id="assetLibraryGrid"></div>
       </div>
     </div>
   </div>
 
-  <!-- MODALS: LAYER PLACEMENT PROMPT (2-BUTTON SELECTION) -->
+  <!-- MODALS: LAYER PLACEMENT PROMPT -->
   <div id="layerPlacementModal" class="modal-backdrop hidden" style="z-index: 2000;">
     <div class="modal-card" style="max-width: 320px; text-align: center; padding: 24px;">
       <h4 style="font-family: 'Montserrat', sans-serif; margin-bottom: 16px;">Place Element</h4>
@@ -552,14 +272,12 @@
         <button style="background: none; font-size: 20px;" onclick="closeAdminSettingsModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <!-- Live Google Sheets Link Input (Workshops) -->
         <div class="control-group">
           <label class="control-label" for="inputGoogleSheetsUrl">Workshop Google Sheets Link</label>
           <input type="text" id="inputGoogleSheetsUrl" class="select-dropdown" placeholder="Paste Workshop Spreadsheet Share Link here">
           <p style="color: var(--text-secondary); font-size: 11px; margin-top: 6px;">Make sure her Google Sheet is shared as 'Anyone with link can view'.</p>
         </div>
 
-        <!-- Live Google Sheets Link Input (Retreats - Dual Sheets Setup) -->
         <div class="control-group">
           <label class="control-label" for="inputRetreatSheetsUrl">Retreat Google Sheets Link</label>
           <input type="text" id="inputRetreatSheetsUrl" class="select-dropdown" placeholder="Paste Retreat Spreadsheet Share Link here">
@@ -570,11 +288,8 @@
           <input type="text" id="inputRetreatTabName" class="select-dropdown" placeholder="e.g. tabular_retreats">
         </div>
 
-        <!-- Dynamic City Tab Mapping Dashboard -->
         <div class="control-group" style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
           <label class="control-label">Manage Workshop Cities</label>
-          <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">Map display names to Google Sheet tab names (e.g., Tricity -> tabular_chandigarh).</p>
-          
           <div style="overflow-y: auto; max-height: 180px; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 16px;">
             <table class="checklist-table" style="margin-top: 0;">
               <thead>
@@ -584,37 +299,26 @@
                   <th class="checklist-header" style="width: 80px; text-align: center;">Delete</th>
                 </tr>
               </thead>
-              <tbody id="adminCityMappingBody">
-                <!-- Rendered dynamically from localStorage -->
-              </tbody>
+              <tbody id="adminCityMappingBody"></tbody>
             </table>
           </div>
-
-          <!-- Add New City Sub-Form -->
           <div style="display: flex; gap: 8px; align-items: center; background-color: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
             <input type="text" id="newCityDisplay" class="select-dropdown" placeholder="City (e.g. Bangalore)" style="flex: 1; padding: 8px; font-size: 13px;">
             <input type="text" id="newCityTab" class="select-dropdown" placeholder="Tab (e.g. tabular_bangalore)" style="flex: 1; padding: 8px; font-size: 13px;">
-            <button class="btn-primary" style="padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm);" onclick="addAdminCityMapping()">
-              Add
-            </button>
+            <button class="btn-primary" style="padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm);" onclick="addAdminCityMapping()">Add</button>
           </div>
         </div>
 
         <div style="text-align: right; margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
-          <button class="btn-primary" onclick="saveAdminSettings()">
-            Save System Configurations
-          </button>
+          <button class="btn-primary" onclick="saveAdminSettings()">Save System Configurations</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODULAR SCRIPTS INCLUSIONS (Flask Static Imports) -->
-  <!-- Eruda Mobile Debugger CDN Inclusion for her Xiaomi Pad -->
+  <!-- MODULAR SCRIPTS INCLUSIONS -->
   <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
   <script>eruda.init();</script>
-
-  <!-- Load PptxGenJS library from official correct jsDelivr CDN bundle [1, 2] -->
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 
   <!-- Import our clean, fully modular local JS files -->
@@ -652,660 +356,20 @@
       initCanvasInteractivity();
       window.addEventListener("triggerCanvasTextEdit", handleDoubleTapInlineEdit);
     };
-
-    /**
-     * Loads system configurations and auto-discovered assets from Google Sheets/Drive on boot.
-     */
-    function loadBackendSystemSettings() {
-      // Fetch dynamic settings from local Flask backend API
-      fetch("/api/config/load")
-        .then(response => response.json())
-        .then(config => {
-          if (config.googleSheetsUrl) {
-            CONFIG.assets.googleSheetsUrl = config.googleSheetsUrl;
-            document.getElementById("inputGoogleSheetsUrl").value = config.googleSheetsUrl;
-          }
-          if (config.retreatSheetsUrl) {
-            CONFIG.assets.retreatSheetsUrl = config.retreatSheetsUrl;
-            document.getElementById("inputRetreatSheetsUrl").value = config.retreatSheetsUrl;
-          }
-          if (config.retreatTabName) {
-            CONFIG.assets.retreatTabName = config.retreatTabName;
-            document.getElementById("inputRetreatTabName").value = config.retreatTabName;
-          }
-          
-          if (config.cityMap && Object.keys(config.cityMap).length > 0) {
-            CONFIG.cityMap = config.cityMap;
-          } else {
-            CONFIG.cityMap = { "Bangalore": "tabular_bangalore", "Tricity": "tabular_chandigarh", "Delhi": "tabular_delhi" };
-          }
-          
-          // Next, fetch dynamic auto-discovered assets
-          return fetch("/api/assets/load");
-        })
-        .then(response => response.json())
-        .then(assets => {
-          if (assets && assets.discovered) {
-            CONFIG.assets.icons = assets.discovered.icons;
-            CONFIG.assets.brandLogoUrl = assets.discovered.brandLogo;
-            console.log("Brand assets successfully discovered and loaded on boot.");
-          }
-          buildCityDropdown();
-        })
-        .catch(error => {
-          console.warn("Local server offline fallback triggered: ", error);
-          CONFIG.cityMap = { "Bangalore": "tabular_bangalore", "Tricity": "tabular_chandigarh", "Delhi": "tabular_delhi" };
-          buildCityDropdown();
-        });
-    }
-
-    /**
-     * Rebuilds the city dropdown dynamically based on CONFIG.cityMap.
-     */
-    function buildCityDropdown() {
-      const select = document.getElementById("citySelect");
-      if (!select) return;
-      select.innerHTML = "";
-      for (let cityName in CONFIG.cityMap) {
-        const opt = document.createElement("option");
-        opt.value = CONFIG.cityMap[cityName];
-        opt.textContent = cityName;
-        select.appendChild(opt);
-      }
-      loadActiveDataList();
-    }
-
-    /**
-     * Toggles the main Campaign Mode (Option B).
-     */
-    function switchCampaignMode(mode) {
-      CONFIG.modes.active = mode;
-      
-      const btnCreative = document.getElementById("btnModeCreative");
-      const btnRetreat = document.getElementById("btnModeRetreat");
-      const cityGroup = document.getElementById("cityControlGroup");
-      const listLabel = document.getElementById("listLabel");
-      const groupHeight = document.getElementById("groupCardHeight");
-
-      if (mode === "retreat") {
-        btnCreative.style.backgroundColor = "var(--text-secondary)";
-        btnRetreat.style.backgroundColor = "var(--accent-indigo)";
-        cityGroup.classList.add("hidden");
-        groupHeight.classList.add("hidden");
-        listLabel.textContent = "Select Wellness Retreats (Max 4)";
-      } else {
-        btnCreative.style.backgroundColor = "var(--accent-indigo)";
-        btnRetreat.style.backgroundColor = "var(--text-secondary)";
-        cityGroup.classList.remove("hidden");
-        groupHeight.classList.remove("hidden");
-        listLabel.textContent = "Select Workshops (Max 5, In Order of Appearance)";
-      }
-      
-      loadActiveDataList();
-    }
-
-    /**
-     * Fetches the appropriate sorted checklist data based on selected mode.
-     */
-    function loadActiveDataList() {
-      const mode = CONFIG.modes.active;
-      const select = document.getElementById("citySelect");
-      const tabName = (mode === "retreat") ? "tabular_retreats" : select.value;
-
-      fetchCampaignData(mode, tabName, (dataList) => {
-        if (dataList === null) {
-          console.warn(`Tab '${tabName}' not found in Google Sheet. Loading mock demo data.`);
-          const rawMock = (mode === "retreat") ? MOCK_DATA.retreats : MOCK_DATA.workshops;
-          APP_DATA.activeList = sortDataChronologically(rawMock);
-          renderChecklist(APP_DATA.activeList, mode);
-        } else {
-          renderChecklist(dataList, mode);
-        }
-      });
-    }
-
-    /**
-     * Renders the chronological checklist rows dynamically.
-     * Integrates the numerical selection indicators [1].
-     */
-    function renderChecklist(dataList, mode) {
-      const tbody = document.getElementById("checklistBody");
-      if (!tbody) return;
-      tbody.innerHTML = "";
-      APP_DATA.selectedItems = []; // Reset selection
-
-      dataList.forEach((item, index) => {
-        const row = document.createElement("tr");
-        row.className = "checklist-row";
-
-        const nameKey = (mode === "retreat") ? "type of retreat" : "workshop name";
-        const title = item[nameKey] || "Untitled Event";
-
-        // Generate checklist order indicators [1]
-        const checkCell = document.createElement("td");
-        checkCell.className = "checklist-cell";
-        checkCell.style.paddingLeft = "16px";
-        checkCell.style.textAlign = "center";
-        
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "order-checkbox";
-        checkbox.onchange = (e) => handleCheckSelection(e, item, index, mode);
-        checkCell.appendChild(checkbox);
-
-        // Generate details cell
-        const detailCell = document.createElement("td");
-        detailCell.className = "checklist-cell";
-        detailCell.innerHTML = `
-          <strong style="display:block; font-size:15px; margin-bottom:4px;">${title}</strong>
-          <span style="font-size:12px; color:var(--text-secondary);">${item.date} | ${item.location}</span>
-        `;
-
-        // Generate local file upload cell
-        const uploadCell = document.createElement("td");
-        uploadCell.className = "checklist-cell";
-        
-        const uploadContainer = document.createElement("div");
-        uploadContainer.className = "row-upload-container hidden";
-        uploadContainer.id = `uploadContainer_${index}`;
-
-        const previewImg = document.createElement("img");
-        previewImg.className = "row-upload-preview";
-        previewImg.id = `previewImg_${index}`;
-        previewImg.src = "";
-
-        const uploadLabel = document.createElement("label");
-        uploadLabel.className = "file-input-label";
-        uploadLabel.textContent = "Upload Image";
-
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.accept = "image/*";
-        fileInput.className = "file-input-hidden";
-        fileInput.onchange = (e) => handleRowImageUpload(e, index, item);
-
-        uploadLabel.appendChild(fileInput);
-        uploadContainer.appendChild(previewImg);
-        uploadContainer.appendChild(uploadLabel);
-        uploadCell.appendChild(uploadContainer);
-
-        row.appendChild(checkCell);
-        row.appendChild(detailCell);
-        row.appendChild(uploadCell);
-        tbody.appendChild(row);
-      });
-    }
-
-    /**
-     * Tracks the exact order in which she checks the checkboxes (Selection Sequence) [1].
-     */
-    function handleCheckSelection(e, item, index, mode) {
-      const uploadBox = document.getElementById(`uploadContainer_${index}`);
-      const checkbox = e.target;
-      
-      if (checkbox.checked) {
-        if (uploadBox) uploadBox.classList.remove("hidden");
-        
-        // Track the order checked
-        APP_DATA.selectedItems.push(item);
-        
-        // Set the circular box display text to its exact 1-based order index [1]
-        checkbox.setAttribute("data-order", APP_DATA.selectedItems.length);
-      } else {
-        if (uploadBox) uploadBox.classList.add("hidden");
-        
-        // Remove item and re-adjust tracked order
-        const i = APP_DATA.selectedItems.indexOf(item);
-        if (i !== -1) {
-          APP_DATA.selectedItems.splice(i, 1);
-        }
-        
-        checkbox.removeAttribute("data-order");
-        
-        // DYNAMIC RECALCULATION [1]:
-        // Go through all checked checkboxes and update their displayed order number
-        recalculateChecklistIndices(mode);
-      }
-    }
-
-    /**
-     * Iterates through the active checklist table and dynamically updates 
-     * the displayed circular indices (1, 2, 3...) to keep the sequence gap-free [1].
-     */
-    function recalculateChecklistIndices(mode) {
-      const tbody = document.getElementById("checklistBody");
-      if (!tbody) return;
-      
-      const rows = tbody.querySelectorAll(".checklist-row");
-      rows.forEach(row => {
-        const checkbox = row.querySelector("input[type='checkbox']");
-        if (checkbox && checkbox.checked) {
-          // Find this item's new index in our selectedItems array
-          const detailCell = row.querySelector(".checklist-cell:nth-child(2)");
-          const title = detailCell.querySelector("strong").textContent;
-          
-          const nameKey = (mode === "retreat") ? "type of retreat" : "workshop name";
-          const itemIndex = APP_DATA.selectedItems.findIndex(item => (item[nameKey] || "").toUpperCase() === title.toUpperCase());
-          
-          if (itemIndex !== -1) {
-            checkbox.setAttribute("data-order", itemIndex + 1);
-          }
-        }
-      });
-    }
-
-    /**
-     * Handles reading local images and saving them temporarily as base64 on-the-go.
-     */
-    function handleRowImageUpload(e, index, item) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const preview = document.getElementById(`previewImg_${index}`);
-        if (preview) preview.src = evt.target.result;
-        item.customImageBase64 = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    /* ==========================================================================
-       LAYER TRANSITIONS & STUDIO RENDERS
-       ========================================================================== */
-
-    function generateCampaignPreview() {
-      const limit = (CONFIG.modes.active === "retreat") ? 4 : 5;
-      if (APP_DATA.selectedItems.length < 2 || APP_DATA.selectedItems.length > limit) {
-        alert(`Please select between 2 and ${limit} items to generate a campaign.`);
-        return;
-      }
-
-      // Transition Views from Setup (Layer 1) to Studio Workspace (Layer 2)
-      document.getElementById("setupLayer").classList.add("hidden");
-      document.getElementById("studioLayer").classList.remove("hidden");
-      
-      // Reveal the floating workspace toggle button [1]
-      const toggleBtn = document.getElementById("btnToggleSidebar");
-      if (toggleBtn) toggleBtn.classList.remove("hidden");
-
-      // Sync inputs inside control panel
-      const pickerBg = document.getElementById("pickerBg");
-      const pickerCard = document.getElementById("pickerCard");
-      const sliderCardGap = document.getElementById("sliderCardGap");
-      const labelCardGap = document.getElementById("labelCardGap");
-      const sliderCardHeight = document.getElementById("sliderCardHeight");
-      const labelCardHeight = document.getElementById("labelCardHeight");
-
-      if (pickerBg) pickerBg.value = CONFIG.colors.background;
-      if (pickerCard) pickerCard.value = CONFIG.colors.cardBody;
-      
-      if (sliderCardGap) {
-        sliderCardGap.value = CONFIG.creativeCard.cardGapRatio;
-        if (labelCardGap) labelCardGap.textContent = CONFIG.creativeCard.cardGapRatio;
-      }
-      if (sliderCardHeight) {
-        sliderCardHeight.value = CONFIG.creativeCard.heightRatio;
-        if (labelCardHeight) labelCardHeight.textContent = CONFIG.creativeCard.heightRatio;
-      }
-
-      // Trigger draw loop
-      triggerCanvasRedraw();
-    }
-
-    function returnToSetup() {
-      document.getElementById("studioLayer").classList.add("hidden");
-      document.getElementById("setupLayer").classList.remove("hidden");
-      
-      // Hide and restore sidebar panel states [1]
-      const toggleBtn = document.getElementById("btnToggleSidebar");
-      const controlsPanel = document.getElementById("sidebarControlsPanel");
-      if (toggleBtn) toggleBtn.classList.add("hidden");
-      if (controlsPanel) controlsPanel.classList.remove("collapsed");
-    }
-
-    function switchSidebarTab(tabName) {
-      const tabs = ["Global", "Local", "Assets", "Templates"];
-      tabs.forEach(t => {
-        const tabEl = document.getElementById(`tab${t}`);
-        const panelEl = document.getElementById(`panel${t}`);
-        if (tabEl) tabEl.classList.remove("active");
-        if (panelEl) panelEl.classList.add("hidden");
-      });
-      
-      const activeTab = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
-      const activePanel = document.getElementById(`panel${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
-      if (activeTab) activeTab.classList.add("active");
-      if (activePanel) activePanel.classList.remove("hidden");
-    }
-
-    /**
-     * Toggles her on-screen settings sidebar controls panel (Collapsible Workspace) [1].
-     */
-    function toggleSidebarWorkspace() {
-      const panel = document.getElementById("sidebarControlsPanel");
-      if (panel) {
-        panel.classList.toggle("collapsed");
-      }
-    }
-
-    /* ==========================================================================
-       UI PARAMETER MODIFICATION DISPATCHERS
-       ========================================================================== */
-
-    function updateGlobalColor(key, hexVal) {
-      CONFIG.colors[key] = hexVal;
-      triggerCanvasRedraw();
-    }
-
-    function updateCardRatio(key, val) {
-      if (CONFIG.modes.active === "retreat") {
-        CONFIG.retreatCard[key] = val;
-      } else {
-        CONFIG.creativeCard[key] = val;
-      }
-      
-      // Clean, robust direct DOM mapping (Resolves TypeErrors on both Android & iOS)
-      const labelMap = {
-        "heightRatio": "labelCardHeight",
-        "widthRatio": "labelCardWidth",
-        "cardGapRatio": "labelCardGap",
-        "gapSeamRatio": "labelGapSeam",
-        "xOffset": "labelXOffset",
-        "yOffset": "labelYOffset",
-        "bodyRadiusRatio": "labelCardRoundness",
-        "dividerPositionRatio": "labelDividerPos",
-        "headingFontSize": "labelHeadingFontSize",
-        "headingLetterSpacing": "labelHeadingTracking",
-        "iconSize": "labelIconSize",
-        "iconOpacity": "labelIconOpacity",
-        "logoSize": "labelLogoSize",
-        "logoOpacity": "labelLogoOpacity"
-      };
-      
-      const labelId = labelMap[key];
-      if (labelId) {
-        const label = document.getElementById(labelId);
-        if (label) label.textContent = val;
-      }
-      
-      triggerCanvasRedraw();
-    }
-
-    /* ==========================================================================
-       MODAL TRIGGERS
-       ========================================================================== */
-
-    function openAdminSettingsModal() {
-      document.getElementById("adminSettingsModal").classList.remove("hidden");
-      renderAdminCityMappings(); 
-    }
-
-    function closeAdminSettingsModal() {
-      document.getElementById("adminSettingsModal").classList.add("hidden");
-    }
-
-    function saveAdminSettings() {
-      const sheetsUrl = document.getElementById("inputGoogleSheetsUrl").value.trim();
-      const retreatUrl = document.getElementById("inputRetreatSheetsUrl").value.trim();
-      const retreatTab = document.getElementById("inputRetreatTabName").value.trim();
-      
-      CONFIG.assets.googleSheetsUrl = sheetsUrl;
-      CONFIG.assets.retreatSheetsUrl = retreatUrl;
-      CONFIG.assets.retreatTabName = retreatTab;
-
-      // Save configurations to local Flask backend API [1]
-      fetch("/api/config/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          googleSheetsUrl: sheetsUrl,
-          retreatSheetsUrl: retreatUrl,
-          retreatTabName: retreatTab,
-          cityMap: CONFIG.cityMap
-        })
-      })
-      .then(response => response.json())
-      .then(data => {
-        console.log(data.message);
-        buildCityDropdown();
-        closeAdminSettingsModal();
-      })
-      .catch(error => {
-        console.error("Failed to save backend configuration: ", error);
-        localStorage.setItem("googleSheetsUrl", sheetsUrl);
-        localStorage.setItem("retreatSheetsUrl", retreatUrl);
-        localStorage.setItem("retreatTabName", retreatTab);
-        localStorage.setItem("cityMap", JSON.stringify(CONFIG.cityMap));
-        buildCityDropdown();
-        closeAdminSettingsModal();
-      });
-    }
-
-    /* ==========================================================================
-       DYNAMIC CITY MAPPING EDITOR (INSIDE SETTINGS OVERLAY)
-       ========================================================================== */
-
-    function renderAdminCityMappings() {
-      const tbody = document.getElementById("adminCityMappingBody");
-      if (!tbody) return;
-      tbody.innerHTML = "";
-
-      for (let cityName in CONFIG.cityMap) {
-        const tabName = CONFIG.cityMap[cityName];
-        const row = document.createElement("tr");
-        row.className = "checklist-row";
-
-        row.innerHTML = `
-          <td class="checklist-cell" style="padding-left:12px; font-weight:600; font-size:14px;">${cityName}</td>
-          <td class="checklist-cell" style="font-family:monospace; font-size:13px; color:var(--text-secondary);">${tabName}</td>
-          <td class="checklist-cell" style="text-align:center;">
-            <button style="background:none; color:red; font-size:18px; padding:4px;" id="btn_del_map_${cityName}">&times;</button>
-          </td>
-        `;
-        
-        row.querySelector(`#btn_del_map_${cityName}`).onclick = () => removeAdminCityMapping(cityName);
-        tbody.appendChild(row);
-      }
-    }
-
-    function addAdminCityMapping() {
-      const displayInput = document.getElementById("newCityDisplay");
-      const tabInput = document.getElementById("newCityTab");
-      const displayName = displayInput.value.trim();
-      const tabName = tabInput.value.trim();
-
-      if (!displayName || !tabName) {
-        alert("Please enter both a City Display Name and its corresponding Google Sheet Tab Name.");
-        return;
-      }
-
-      CONFIG.cityMap[displayName] = tabName;
-      displayInput.value = "";
-      tabInput.value = "";
-      renderAdminCityMappings();
-    }
-
-    function removeAdminCityMapping(cityName) {
-      if (confirm(`Are you sure you want to remove the city '${cityName}' from your workspace?`)) {
-        delete CONFIG.cityMap[cityName];
-        renderAdminCityMappings();
-      }
-    }
-
-    // Modal Active State Tracker
-    let activeAssetLayerName = null;
-
-    function openAssetLibraryModal(layerName) {
-      activeAssetLayerName = layerName;
-      document.getElementById("assetLibraryModal").classList.remove("hidden");
-      loadAssetLibraryGrid();
-    }
-
-    function closeAssetLibraryModal() {
-      document.getElementById("assetLibraryModal").classList.add("hidden");
-      activeAssetLayerName = null;
-    }
-
-    function loadAssetLibraryGrid() {
-      const grid = document.getElementById("assetLibraryGrid");
-      if (!grid) return;
-      grid.innerHTML = "Loading assets...";
-
-      fetch("/api/assets/load")
-        .then(response => response.json())
-        .then(data => {
-          renderAssetGridItems(data.decorations);
-        })
-        .catch(error => {
-          console.error("Failed to load local asset library: ", error);
-          grid.innerHTML = '<span style="color:var(--text-secondary); font-size:12px;">Local server offline.</span>';
-        });
-    }
-
-    function renderAssetGridItems(decorations) {
-      const grid = document.getElementById("assetLibraryGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-
-      if (!decorations || decorations.length === 0) {
-        grid.innerHTML = '<span style="color:var(--text-secondary); font-size:12px;">No PNGs found in static/assets/decorations folder.</span>';
-        return;
-      }
-
-      decorations.forEach((asset, idx) => {
-        const item = document.createElement("div");
-        item.className = "asset-grid-item";
-        item.id = `asset_item_${idx}`;
-
-        const img = document.createElement("img");
-        img.src = asset.url;
-        img.title = asset.name;
-
-        item.appendChild(img);
-        item.onclick = () => triggerLayerPlacementPrompt(asset); // Launch 2-button layer prompt [1]
-        grid.appendChild(item);
-      });
-    }
-
-    // Global selected asset tracker for 2-button prompt [1]
-    let activeSelectedAsset = null;
-
-    /**
-     * Opens her clean 2-button Layer Placement modal [1].
-     */
-    function triggerLayerPlacementPrompt(asset) {
-      activeSelectedAsset = asset;
-      document.getElementById("layerPlacementModal").classList.remove("hidden");
-    }
-
-    function cancelLayerPlacement() {
-      document.getElementById("layerPlacementModal").classList.add("hidden");
-      activeSelectedAsset = null;
-    }
-
-    /**
-     * Places her decorative PNG directly on Layer A (Background) or Layer C (Foreground) [1].
-     */
-    function confirmLayerPlacement(layerName) {
-      if (!activeSelectedAsset) return;
-      
-      const asset = activeSelectedAsset;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function() {
-        CONFIG.layers[layerName].push({
-          id: asset.name,
-          img: img,
-          x: CONFIG.canvas.width / 2,
-          y: CONFIG.canvas.height / 2,
-          w: img.width / 2 || 150, 
-          h: img.height / 2 || 150,
-          rotation: 0
-        });
-        
+    
+    // Deletes the active selected element from the canvas layers
+    function deleteActiveAsset() {
+      if (!STAGE_STATE.selectedElement || !STAGE_STATE.activeLayerName) return;
+      const layerArray = CONFIG.layers[STAGE_STATE.activeLayerName];
+      const idx = layerArray.indexOf(STAGE_STATE.selectedElement);
+      if (idx > -1) {
+        layerArray.splice(idx, 1);
+        STAGE_STATE.selectedElement = null;
+        STAGE_STATE.activeLayerName = null;
+        STAGE_STATE.interactionMode = "idle";
         triggerCanvasRedraw();
-        cancelLayerPlacement();
-        closeAssetLibraryModal();
-      };
-      img.src = asset.url;
-    }
-
-    function uploadNewAssetToLibrary(input) {
-      const file = input.files[0];
-      if (!file) return;
-
-      const formData = new FormData();
-      formData.append("file", file);
-
-      fetch("/api/assets/upload", {
-        method: "POST",
-        body: formData
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          loadAssetLibraryGrid(); // Refresh asset library grid dynamically
-        } else {
-          alert("Upload failed: " + data.error);
-        }
-      })
-      .catch(error => {
-        console.error("Local upload error: ", error);
-        alert("Local server communication error. File was not written.");
-      });
-    }
-
-    /* ==========================================================================
-       DOUBLE-TAP TEXT EDITOR EVENT HANDLERS
-       ========================================================================== */
-
-    function handleDoubleTapInlineEdit(e) {
-      const hitBox = e.detail;
-      const canvasElement = getCanvas();
-      const rect = canvasElement.getBoundingClientRect();
-      const container = document.getElementById("canvasInputOverlayContainer");
-      if (!container) return;
-      
-      container.innerHTML = "";
-
-      const scaleX = rect.width / canvasElement.width;
-      const scaleY = rect.height / canvasElement.height;
-
-      const overlayX = rect.left + window.scrollX + (hitBox.x * scaleX);
-      const overlayY = rect.top + window.scrollY + (hitBox.y * scaleY);
-      const overlayW = hitBox.w * scaleX;
-      const overlayH = hitBox.h * scaleY;
-
-      const textarea = document.createElement("textarea");
-      textarea.className = "canvas-editor-overlay";
-      textarea.value = hitBox.itemRef[hitBox.fieldKey] || "";
-      
-      textarea.style.left = `${overlayX}px`;
-      textarea.style.top = `${overlayY}px`;
-      textarea.style.width = `${overlayW}px`;
-      textarea.style.height = `${overlayH}px`;
-      
-      textarea.style.fontSize = `${14 * scaleY}px`; 
-
-      textarea.onblur = function() {
-        const newValue = textarea.value.trim();
-        if (newValue) {
-          hitBox.itemRef[hitBox.fieldKey] = newValue;
-          triggerCanvasRedraw();
-        }
-        container.innerHTML = ""; 
-      };
-
-      textarea.onkeydown = function(evt) {
-        if (evt.key === "Enter" && !evt.shiftKey) {
-          evt.preventDefault();
-          textarea.blur();
-        }
-      };
-
-      container.appendChild(textarea);
-      textarea.focus(); 
+        updateDeleteAssetButton();
+      }
     }
   </script>
 </body>

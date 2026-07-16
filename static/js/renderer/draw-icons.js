@@ -23,8 +23,8 @@ function drawMetadataIcon(ctxElement, iconKey, fallbackEmoji, x, y, size = 16) {
     if (ICON_IMAGE_CACHE[iconKey]) {
       if (ICON_IMAGE_CACHE[iconKey].complete) {
         ctxElement.save();
-        ctxElement.globalAlpha = activeOpacity; // Shared transparency slider setting [1]
-        ctxElement.drawImage(ICON_IMAGE_CACHE[iconKey], x, y - activeSize / 2, activeSize, activeSize); // Shared size [1]
+        ctxElement.globalAlpha = activeOpacity; // Shared transparency slider setting
+        ctxElement.drawImage(ICON_IMAGE_CACHE[iconKey], x, y - activeSize / 2, activeSize, activeSize); // Shared size
         ctxElement.restore();
         return true;
       }

@@ -64,7 +64,7 @@ function parseRawCSVData(csvText) {
       const val = parsed[i][j] !== undefined ? parsed[i][j].trim() : "";
       rowObj[headers[j]] = val;
       
-      // Dynamic Blank-Row filter [1]:
+      // Dynamic Blank-Row filter:
       // Excludes checking helper indices like 'S. No' or 'Date Posted'. If all 
       // other fields in the row are empty, hasData remains false and we drop the row.
       if (val !== "" && headers[j] !== "s. no" && headers[j] !== "s.no" && headers[j] !== "date posted" && headers[j] !== "date_posted") {

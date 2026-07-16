@@ -1,56 +1,76 @@
 /**
  * WHAT NEXT - FLYER & RETREAT STUDIO (v2)
- * Master Graphics Loop Orchestrator (static/js/renderer/renderer-core.js)
- * 
- * Clears and redraws all layers on the stage in their precise stack order.
- * No HTML tags allowed here.
+ * Master Graphics Loop Orchestrator
  */
 
-/**
- * Primary rendering loop. Clears and draws the entire canvas.
- */
 function redrawActiveCampaign() {
   const canvasElement = getCanvas();
   const ctxElement = getContext();
   if (!canvasElement || !ctxElement) return;
 
-  // Clear stage
   ctxElement.clearRect(0, 0, canvasElement.width, canvasElement.height);
-  STAGE_STATE.textHitBoxes = []; // Reset active text hitboxes on redraw
+  STAGE_STATE.textHitBoxes = []; 
 
-  // 1. Draw Base Background Color (Defined in js/renderer/draw-background.js)
   drawBackgroundColor();
-
-  // 2. Draw Layer A (Background Decorative Assets - Defined in js/renderer/draw-background.js)
   renderDecorativeLayer("bgAssets");
-
-  // 3. Draw Header Title Pill (Wellness vs Creative - Defined in js/renderer/draw-header.js)
   renderHeaderPill();
 
-  // 4. Retrieve Bounding Coordinates from Layout Engine
   const numCards = APP_DATA.selectedItems.length;
   const layout = getLayoutGeometry(numCards);
 
-  // 5. Draw Content Cards (Layer B) Dynamically using the active Campaign Plugin
   const campaign = CAMPAIGNS[CONFIG.modes.active];
   if (campaign && campaign.drawCard) {
     APP_DATA.selectedItems.forEach((item, index) => {
-      const cardGeometry = layout.cards[index];
-      campaign.drawCard(cardGeometry, item);
+      campaign.drawCard(layout.cards[index], item);
     });
   }
 
-  // 6. Draw Layer C (Foreground Decorative Assets - Defined in js/renderer/draw-background.js)
   renderDecorativeLayer("fgAssets");
-
-  // 7. Draw Visual Footer (Disclaimers & Brand Logo - Defined in js/renderer/draw-footer.js)
   renderFooterElements(layout.canvas.height);
 
-  // 8. Draw Bounding Boxes and Transformation Handles if an Asset is Selected
+  // If an element is tapped, draw its manipulation points!
   if (STAGE_STATE.selectedElement) {
     drawAssetTransformationHandles(STAGE_STATE.selectedElement);
   }
 }
 
-// Map the redraw routine globally so CanvasSetup can access it
 window.redrawActiveCampaign = redrawActiveCampaign;
+
+/**
+ * Draws the dashed bounding box, corner resize handle, and top rotation stem.
+ */
+function drawAssetTransformationHandles(el) {
+  const ctxElement = getContext();
+  ctxElement.save();
+
+  ctxElement.translate(el.x, el.y);
+  ctxElement.rotate(el.rotation);
+
+  // 1. Dashed bounding box
+  ctxElement.strokeStyle = "#4f46e5";
+  ctxElement.lineWidth = 2;
+  ctxElement.setLineDash([6, 4]);
+  ctxElement.strokeRect(-el.w / 2, -el.h / 2, el.w, el.h);
+
+  // 2. Bottom-Right Resize Handle
+  ctxElement.fillStyle = "#FFFFFF";
+  ctxElement.setLineDash([]);
+  const rx = el.w / 2;
+  const ry = el.h / 2;
+  ctxElement.fillRect(rx - 6, ry - 6, 12, 12);
+  ctxElement.strokeRect(rx - 6, ry - 6, 12, 12);
+
+  // 3. Top Rotation Handle
+  const rotY = -(el.h / 2 + 30);
+  ctxElement.beginPath();
+  ctxElement.moveTo(0, -el.h / 2);
+  ctxElement.lineTo(0, rotY);
+  ctxElement.stroke();
+
+  ctxElement.beginPath();
+  ctxElement.arc(0, rotY, 6, 0, Math.PI * 2);
+  ctxElement.fill();
+  ctxElement.stroke();
+
+  ctxElement.restore();
+}

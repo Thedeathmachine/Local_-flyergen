@@ -22,7 +22,7 @@ function pxToInY(px) {
  * Helper to strip the '#' symbol from hex color strings for PPTX compatibility
  */
 function cleanHex(hexColor) {
-  return hexColor.replace("#", "");
+  return (hexColor || "#000000").replace("#", "");
 }
 
 /**
@@ -35,7 +35,7 @@ function triggerCampaignDownload() {
     return;
   }
 
-  // 1. Initialize PptxGenJS Presentation [2]
+  // 1. Initialize PptxGenJS Presentation
   const pptx = new PptxGenJS();
   
   // Set custom 4:5 vertical slide layout size
@@ -45,17 +45,17 @@ function triggerCampaignDownload() {
   // 2. Fetch the shared geometric layout coordinates
   const layout = getLayoutGeometry(numCards);
 
-  // 3. GENERATE TEMPORARY OFF-SCREEN CANVAS FOR EMBEDDING CUSTOM SHADOWS [1, 2]
+  // 3. GENERATE TEMPORARY OFF-SCREEN CANVAS FOR EMBEDDING CUSTOM SHADOWS
   const tempCanvas = document.createElement("canvas");
   tempCanvas.width = CONFIG.canvas.width;
   tempCanvas.height = CONFIG.canvas.height;
   const tempCtx = tempCanvas.getContext("2d");
 
-  // Temporarily swap the global ctx context to redirect our drawing to the off-screen canvas [1]
+  // Temporarily swap the global ctx context to redirect our drawing to the off-screen canvas
   const originalCtx = getContext();
   ctx = tempCtx; 
 
-  // Draw only the custom bridge shadows onto our temporary transparent canvas [1]
+  // Draw only the custom bridge shadows onto our temporary transparent canvas
   if (CONFIG.modes.active === "creative") {
     APP_DATA.selectedItems.forEach((item, index) => {
       const cardGeometry = layout.cards[index];
@@ -69,17 +69,17 @@ function triggerCampaignDownload() {
     });
   }
 
-  // Restore her original drawing context immediately [1]
+  // Restore her original drawing context immediately
   ctx = originalCtx;
 
-  // Extract the transparent shadow PNG data URL [1, 2]
+  // Extract the transparent shadow PNG data URL
   const shadowPngData = tempCanvas.toDataURL("image/png");
 
-  // 4. SLIDE 1: Draw the Master Flyer (Only Slide 1 is generated - Carousels removed from core) [1, 2]
+  // 4. SLIDE 1: Draw the Master Flyer (Only Slide 1 is generated - Carousels removed from core)
   const slide1 = pptx.addSlide();
   slide1.background = { fill: cleanHex(CONFIG.colors.background) };
   
-  // Add her custom transparent bridge shadow overlay [2]
+  // Add her custom transparent bridge shadow overlay
   if (CONFIG.modes.active === "creative") {
     slide1.addImage({
       data: shadowPngData,
@@ -93,7 +93,7 @@ function triggerCampaignDownload() {
   // Draw Master Flyer Header Pill
   drawHeaderPillOnSlide(pptx, slide1, layout.header);
 
-  // Draw Flyer Cards based on active campaign mode [2]
+  // Draw Flyer Cards based on active campaign mode
   if (CONFIG.modes.active === "retreat") {
     APP_DATA.selectedItems.forEach((item, index) => {
       drawRetreatCardOnSlide(pptx, slide1, layout.cards[index], item);
@@ -107,7 +107,7 @@ function triggerCampaignDownload() {
   // Draw Flyer Footer Elements
   drawFooterOnSlide(slide1);
 
-  // 5. Trigger client-side file download [2]
+  // 5. Trigger client-side file download
   const modeLabel = CONFIG.modes.active.toUpperCase();
   pptx.writeFile({ fileName: `WhatNext_${modeLabel}_Flyer.pptx` });
 }
@@ -116,11 +116,8 @@ function triggerCampaignDownload() {
    MASTER FLYER SHAPES & TEXTS DRAWING PROCEDURES
    ========================================================================== */
 
-/**
- * Draws the vector header pill shape and editable title text on a slide.
- */
 function drawHeaderPillOnSlide(pptx, slide, headerGeom) {
-  const fallbackColor = "DB2777"; // Middle pink color as a beautiful solid fallback
+  const fallbackColor = "DB2777"; // Middle pink color as a solid fallback
 
   slide.addShape(pptx.ShapeType.roundRect, {
     x: pxToInX(headerGeom.x),
@@ -131,7 +128,7 @@ function drawHeaderPillOnSlide(pptx, slide, headerGeom) {
     rectRadius: 0.5
   });
 
-  // Resolve campaign title dynamically based on active mode
+  // Resolve campaign title dynamically
   const mode = CONFIG.modes.active;
   let titleText = "WHAT NEXT WELLNESS";
   
@@ -155,13 +152,10 @@ function drawHeaderPillOnSlide(pptx, slide, headerGeom) {
   });
 }
 
-/**
- * Draws an editable horizontal workshop card on the master flyer slide.
- */
 function drawCreativeCardOnSlide(pptx, slide, geom, item) {
   const activeRoundness = CONFIG.creativeCard.bodyRadiusRatio !== undefined ? CONFIG.creativeCard.bodyRadiusRatio : 0.12;
 
-  // 1. Draw Image Box (White rounded background placeholder)
+  // 1. Draw Image Box Background
   slide.addShape(pptx.ShapeType.roundRect, {
     x: pxToInX(geom.imageBox.x),
     y: pxToInY(geom.imageBox.y),
@@ -171,7 +165,7 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
     rectRadius: activeRoundness
   });
 
-  // Embed Custom Image if uploaded
+  // Embed Custom Image
   if (item.customImageBase64) {
     slide.addImage({
       data: item.customImageBase64,
@@ -182,7 +176,7 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
     });
   }
 
-  // 2. Draw Card Body rounded rectangle container
+  // 2. Draw Card Body container
   slide.addShape(pptx.ShapeType.roundRect, {
     x: pxToInX(geom.bodyBox.x),
     y: pxToInY(geom.bodyBox.y),
@@ -192,10 +186,10 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
     rectRadius: activeRoundness
   });
 
-  // 3. Add Workshop Title Text (Editable, utilizing her manual font settings)
-  const titleFont = CONFIG.typography.workshopTitle;
+  // 3. Add Workshop Title
+  const titleFont = CONFIG.typography.workshopTitle.split(",")[0].trim();
   const titleSize = CONFIG.creativeCard.headingFontSize || 24;
-  const pptxTitleSize = Math.max(9, titleSize * 0.5); // Convert canvas size proportionately to PPTX points
+  const pptxTitleSize = Math.max(9, titleSize * 0.5); 
 
   slide.addText(item["workshop name"] || "UNTITLED WORKSHOP", {
     x: pxToInX(geom.contentContainer.x),
@@ -207,10 +201,10 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
     color: cleanHex(CONFIG.colors.textDark),
     fontSize: pptxTitleSize,
     bold: true,
-    fontFace: titleFont.split(",")[0].trim()
+    fontFace: titleFont
   });
 
-  // 4. Add Metadata block rows (Time, Price, Location, Host)
+  // 4. Add Metadata
   const metaY1 = geom.contentContainer.y + pptxTitleSize * 1.1 + 8;
   const colW = geom.contentContainer.w / 2;
   const metaFont = CONFIG.typography.metadata.split(",")[0].trim();
@@ -251,7 +245,7 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
     });
   }
 
-  // 5. Draw Date Details on right side of divider
+  // 5. Draw Date Details
   const parsedDate = parseWorkshopDate(item.date);
   const dateX = geom.dateContainer.x;
   const dateW = geom.dateContainer.w;
@@ -274,13 +268,9 @@ function drawCreativeCardOnSlide(pptx, slide, geom, item) {
   });
 }
 
-/**
- * Draws an editable grid-style wellness retreat card on the master flyer slide.
- */
 function drawRetreatCardOnSlide(pptx, slide, geom, item) {
   const activeRoundness = CONFIG.retreatCard.bodyRadiusRatio !== undefined ? CONFIG.retreatCard.bodyRadiusRatio : 0.08;
 
-  // 1. Draw Card Base rounded container
   slide.addShape(pptx.ShapeType.roundRect, {
     x: pxToInX(geom.frame.x),
     y: pxToInY(geom.frame.y),
@@ -290,7 +280,6 @@ function drawRetreatCardOnSlide(pptx, slide, geom, item) {
     rectRadius: activeRoundness
   });
 
-  // Embed Retreat image in top box if uploaded
   if (item.customImageBase64) {
     slide.addImage({
       data: item.customImageBase64,
@@ -301,7 +290,6 @@ function drawRetreatCardOnSlide(pptx, slide, geom, item) {
     });
   }
 
-  // 2. Add Retreat Title
   const textX = geom.contentContainer.x;
   const textW = geom.contentContainer.w;
   const titleY = geom.contentContainer.y;
@@ -319,7 +307,6 @@ function drawRetreatCardOnSlide(pptx, slide, geom, item) {
     fontFace: titleFont
   });
 
-  // 3. Add Description Paragraph
   const descY = titleY + 14;
   const descFont = CONFIG.typography.description.split(",")[0].trim();
   slide.addText(item["points to include"] || "", {
@@ -333,7 +320,6 @@ function drawRetreatCardOnSlide(pptx, slide, geom, item) {
     fontFace: descFont
   });
 
-  // 4. Add Metadata Rows at bottom
   const metaY = descY + 34;
   const parsedDate = parseRetreatDate(item.date);
   const metaFont = CONFIG.typography.metadata.split(",")[0].trim();
@@ -350,9 +336,6 @@ function drawRetreatCardOnSlide(pptx, slide, geom, item) {
   });
 }
 
-/**
- * Draws the master flyer footer text at the bottom.
- */
 function drawFooterOnSlide(slide) {
   const disclaimerText = "*What Next is an experience and workshop discovery platform and is in no way affiliated with these events.";
   slide.addText(disclaimerText, {

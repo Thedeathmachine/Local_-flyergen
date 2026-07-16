@@ -7,10 +7,6 @@
  * No HTML tags allowed here.
  */
 
-/**
- * Main compiler routine. Reads selected items and outputs a fully structured 
- * Instagram copy block.
- */
 function generateInstagramAutoReplyText() {
   const selected = APP_DATA.selectedItems;
   if (!selected || selected.length === 0) {
@@ -21,7 +17,6 @@ function generateInstagramAutoReplyText() {
   const select = document.getElementById("citySelect");
   const cityName = select ? select.options[select.selectedIndex].text : "BANGALORE";
   
-  // 1. Build Header
   let copy = `🔥 EXPERIENCE IN ${cityName.toUpperCase()} YOU DON'T WANNA MISS! 🔥\n\n`;
   if (mode === "retreat") {
     copy = `🌿 WELLNESS RETREATS IN & AROUND INDIA 🌿\n\n`;
@@ -31,14 +26,12 @@ function generateInstagramAutoReplyText() {
 
   const triggersList = [];
 
-  // 2. Loop and format each selected event
   selected.forEach((item, index) => {
     const nameKey = (mode === "retreat") ? "type of retreat" : "workshop name";
     const title = item[nameKey] || "Untitled Event";
     const date = item.date || "N/A";
     const location = item.location || "N/A";
 
-    // Generate a clean, 1-word automated trigger keyword (e.g., "POTTERY WORKSHOP" -> "POTTERY")
     const words = title.split(" ");
     const triggerKeyword = (words[0].length > 3 ? words[0] : (words[1] || words[0])).toUpperCase().replace(/[^A-Z0-9]/g, "");
     
@@ -50,7 +43,6 @@ function generateInstagramAutoReplyText() {
     copy += `💬  To get the direct booking link instantly, **comment "${triggerKeyword}"** on this post!\n\n`;
   });
 
-  // 3. Build Call-to-Action Footer
   copy += `───────────────────────\n`;
   copy += `✨ ManyChat / Instagram DM Setup Cheat-Sheet:\n`;
   triggersList.forEach(trigger => {
@@ -60,9 +52,6 @@ function generateInstagramAutoReplyText() {
   return copy;
 }
 
-/**
- * Utility to copy the compiled text automatically to her tablet's clipboard.
- */
 function copyInstagramAutoReplyToClipboard() {
   const text = generateInstagramAutoReplyText();
   
@@ -72,7 +61,6 @@ function copyInstagramAutoReplyToClipboard() {
     })
     .catch(err => {
       console.error("Failed to copy text: ", err);
-      // Fallback if clipboard API is blocked in WebView
       const textarea = document.createElement("textarea");
       textarea.value = text;
       document.body.appendChild(textarea);
