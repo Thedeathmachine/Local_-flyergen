@@ -1,0 +1,6 @@
+settings.json
+static/assets/decorations/*
+static/assets/brand/*
+__pycache__/
+*.pyc
+.DS_Store
