@@ -1,0 +1,6 @@
+{
+  "name": "What Next Flyer & Retreat Studio",
+  "description": "An interactive digital flyer designer and retreat schedule builder supporting custom canvas ratios, layouts, brand assets, and Google Sheets data imports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
